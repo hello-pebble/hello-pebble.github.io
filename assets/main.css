@@ -235,13 +235,6 @@ h1, h2, h3, h4, h5, h6 {
   margin-top: 4px;
 }
 
-/* 이력서는 보조 링크로 맨 아래에 둔다 (좁은 화면에서는 가로 한 줄이라 간격을 주지 않는다) */
-@media (min-width: 769px) {
-  .sidebar-nav-item--secondary {
-    margin-top: 12px;
-  }
-}
-
 /* ── 본문 ── */
 .page-content {
   flex: 1;
@@ -1170,6 +1163,108 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
+/* 홈 머리말 */
+.portfolio-index-header p {
+  max-width: 40em;
+  margin: 0;
+  color: var(--sidebar-text);
+  font-size: 1.02rem;
+  line-height: 1.75;
+}
+
+.portfolio-index-header .portfolio-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin-top: 16px;
+  font-weight: 600;
+}
+
+/* 대표 프로젝트: 한 칸짜리 카드 */
+.portfolio-card--lead {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.portfolio-card h3 .portfolio-period {
+  margin-left: 10px;
+  font-weight: 400;
+}
+
+.portfolio-meta {
+  margin: 0 0 8px;
+  color: var(--sidebar-text);
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+/* 그 외 프로젝트: 한 줄 목록 */
+.portfolio-compact {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.main-content .portfolio-compact li {
+  margin: 0;
+}
+
+.main-content .portfolio-compact a {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.2fr) auto;
+  column-gap: 16px;
+  align-items: baseline;
+  margin: 0 -10px;
+  padding: 12px 10px;
+  background: linear-gradient(var(--border-color), var(--border-color)) bottom 0 left 10px / calc(100% - 20px) 1px no-repeat;
+  color: var(--text-color);
+  text-decoration: none;
+}
+
+.main-content .portfolio-compact a:hover,
+.main-content .portfolio-compact a:focus-visible {
+  background-color: var(--hover);
+}
+
+.portfolio-compact span,
+.portfolio-compact small {
+  color: var(--sidebar-text);
+  font-size: 0.85rem;
+}
+
+/* API 관리 페이지의 넓은 표는 가로로 스크롤한다 */
+.main-content .api-query-columns,
+.main-content .api-design-comparison {
+  display: block;
+  overflow-x: auto;
+}
+
+.api-query-columns th,
+.api-query-columns td {
+  min-width: 100px;
+}
+
+.api-design-comparison th,
+.api-design-comparison td {
+  min-width: 140px;
+}
+
+.api-design-comparison th:first-child,
+.api-design-comparison td:first-child {
+  min-width: 200px;
+}
+
+.api-design-comparison th:last-child,
+.api-design-comparison td:last-child {
+  min-width: 280px;
+}
+
+@media (max-width: 768px) {
+  .main-content .portfolio-compact a {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 2px;
+  }
+}
+
 /* Print Styles */
 @media print {
   @page {
@@ -1471,19 +1566,3 @@ h1, h2, h3, h4, h5, h6 {
     display: block !important;
   }
 }
-
-/* -- timeline (tools/build_timeline.rb -> _includes/diagrams/timeline.svg) -- */
-.tl-seg { fill: var(--dg-surface); stroke: var(--dg-line); }
-.tl-segtext { fill: var(--text-color); font-size: 18px; font-weight: 700; letter-spacing: 0.02em; }
-.tl-work { fill: var(--text-color); }
-.tl-edu { fill: none; stroke: var(--sidebar-text); stroke-width: 1.5; }
-.tl-label { fill: var(--text-color); font-size: 17px; }
-.tl-label--muted { fill: var(--sidebar-text); }
-.tl a:hover .tl-label { text-decoration: underline; }
-@media (max-width: 700px) { .tl { min-width: 1000px; } }
-.tl .dg-axis, .tl .dg-eyebrow { font-size: 18px; }
-.tl-mark { fill: var(--link-color); }
-.tl-dotnum { fill: var(--bg-color); font-size: 13px; font-weight: 700; }
-.tl-legend { columns: 2; column-gap: 24px; padding-left: 1.4em; margin: 4px 0 28px; font-size: 0.95em; }
-.tl-legend li { break-inside: avoid; margin: 2px 0; }
-.tl-legend small { color: var(--sidebar-text); margin-left: 4px; }

@@ -1,9 +1,9 @@
 {%- comment -%}
-  규칙을 옮긴 이력을 코드 리뷰 diff 모양으로 그린다. 데이터: _data/timeline.yml 의 moves.
-  intro=true 이면 불러온 직후 + 줄이 차례로 나타난다(이력서 첫 화면에서만).
+  규칙을 옮긴 이력을 코드 리뷰 diff 모양으로 그린다. 데이터: _data/moves.yml 의 items.
+  intro=true 이면 불러온 직후 + 줄이 차례로 나타난다(홈 화면에서만).
 {%- endcomment -%}
 <ol class="moves{% if include.intro %} moves--intro{% endif %}">
-{%- for m in site.data.timeline.moves %}
+{%- for m in site.data.moves.items %}
   <li class="move" style="--i: {{ forloop.index0 }}">
     <span class="move-year">{{ m.year }}</span>
     <div class="move-body">
