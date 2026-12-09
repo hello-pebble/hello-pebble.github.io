@@ -1,14 +1,14 @@
 ---
 layout: default
 title: resume
-permalink: /
+permalink: /resume/
 resume_name: 권다경
 ---
 
 <div class="resume-print-page resume-print-page-first">
 <div class="resume-header">
   <div class="resume-identity">
-    <span class="resume-title">{{ page.resume_name }}</span>
+    <span class="resume-title" role="heading" aria-level="1">{{ page.resume_name }}</span>
     <span class="resume-tagline">운영 중인 시스템의 반복 비용을 줄이는 백엔드 개발자</span>
   </div>
   <div class="resume-contact-print">kwdk2323@gmail.com · github.com/hello-pebble · 경력기술서 hello-pebble.github.io/resume/career-description/</div>
@@ -18,24 +18,6 @@ resume_name: 권다경
   <li>Java·Spring 백엔드 실무 3년 10개월</li>
   <li>제조 공정·문서 처리 시스템을 개발하고, 배포와 장애 대응까지 담당</li>
 </ul>
-
-<p class="resume-summary">조회 API를 추가할 때마다 파일 5~6개를 만들던 개방DB API관리 시스템에, DB 메타데이터로 쿼리를 조립하는 엔진을 설계해 등록 1건으로 바꿨습니다. 파라미터 화이트리스트 검증과 바인드 처리도 엔진 한 곳에 모았습니다.</p>
-<p class="resume-summary">공정 관리 솔루션(PMS)에서 저장한 작업물이 사라지던 장애를 재현해 원인 3가지(전송 범위, 건별 커밋, 3D 경로의 기존 행 정리 누락)를 분리하고, 전송 범위 축소와 멱등 저장으로 조치했습니다. 매뉴얼·배포 체크리스트·분기별 시연까지 붙여 사용 문의를 월 20건에서 1~2건으로 줄였습니다.</p>
-<p class="resume-summary">2025.02부터는 개인 프로젝트로 Java 21, SSE 스트리밍, Testcontainers 기반 다중 방언 검증, AI 도구 호출 평가 하네스를 다뤘고, 각 판단을 계획서와 보고서로 남겼습니다.</p>
-<ul class="resume-skill-list resume-body-list">
-  <li>상세 근거와 설계 판단은 <a href="{{ '/resume/career-description/' | relative_url }}">경력기술서</a>와 각 <a href="{{ '/portfolio/' | relative_url }}">포트폴리오</a>에서 확인할 수 있습니다.</li>
-</ul>
-
-<section class="resume-compact-section">
-<h2 class="resume-section-heading">Core Skills</h2>
-<ul class="resume-skill-list">
-  <li><strong>웹·업무 시스템 개발</strong> Java 8/21, Spring Boot, Spring MVC, eGovFrame, JSP, HTML/CSS, JavaScript, jQuery, MyBatis — 메타데이터 기반 동적 쿼리 엔진으로 조회 API 추가 공수 파일 5~6개 → 등록 1건</li>
-  <li><strong>인증·인가</strong> Spring Security, JWT, OAuth2, RBAC — 정지 계정의 유효 토큰 차단, Gateway 통과 후 서비스별 재검증</li>
-  <li><strong>RDBMS·데이터 설계</strong> MariaDB, Oracle, Tibero, PostgreSQL, MyBatis, JPA, Flyway — 데이터 모델링, 트랜잭션 경계, <code>FOR UPDATE</code> 행 잠금, TOCTOU 대조군 테스트</li>
-  <li><strong>WEB/WAS·운영·배포</strong> Tomcat, WildFly, Nginx, Docker, GitLab CI, GitHub Actions — 환경은 이미지로 고정하되 배포 실행은 확인 가능한 시점에만</li>
-  <li><strong>검증</strong> JUnit 5, MockMvc, Testcontainers — 단위 / 통합 / 외부 의존 평가 3층 분리</li>
-</ul>
-</section>
 
 <section class="resume-compact-section">
 <h2 class="resume-section-heading">Work Experience</h2>

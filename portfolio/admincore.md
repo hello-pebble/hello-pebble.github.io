@@ -6,7 +6,7 @@ category: portfolio
 tags: [Java21, SpringBoot4, PostgreSQL, JPA, Flyway, SpringSecurity, JWT]
 ---
 
-<span class="project-context">개인 프로젝트 · 2026.06 — 진행 중 · Java 21 · Spring Boot 4.1 · PostgreSQL · JPA · Flyway · Spring Security/JWT</span>
+<span class="project-context">개인 프로젝트 · 2026.06 — 2026.08 · Java 21 · Spring Boot 4.1 · PostgreSQL · JPA · Flyway · Spring Security/JWT</span>
 
 # AdminCore — 운영 관리자 콘솔 백엔드
 

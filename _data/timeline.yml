@@ -35,3 +35,11 @@ artifacts:
   - { month: "2026-08", name: "api-forge", href: "/portfolio/api-management/#reimplementation" }
   - { month: "2026-09", name: "Backoffice AI 배포", href: "https://backoffice-ai-orpin.vercel.app/" }
   - { month: "2026-10", name: "DelayNoMore v0.32.0", href: "https://github.com/hello-pebble/DelayNoMore_Release/releases" }
+
+# 규칙을 옮긴 이력. 이력서 첫 화면과 연표 페이지가 _includes/moves.html 로 함께 그린다.
+# 최신순. from = 옮기기 전 규칙이 있던 곳, to = 옮긴 곳. to 에는 인라인 HTML(<code>)을 쓸 수 있다.
+moves:
+  - { year: "2026", name: "AdminCore", href: "/portfolio/admincore/", from: "로그인 시점 상태 검사", to: "요청마다 재검사 (정지 토큰 차단)" }
+  - { year: "2026", name: "DelayNoMore", href: "/portfolio/delaynomore/", from: "프론트 잠금 버튼", to: "서버 <code>409</code> → 도구 노출 권한" }
+  - { year: "2024", name: "개방DB", href: "/portfolio/api-management/", from: "API마다 파일 5~6개", to: "메타데이터 엔진 1곳 (검증도 1곳)" }
+  - { year: "2019", name: "항만 사용료", href: "/portfolio/port-fee/", from: "개발자 코드 (감면 1건 = 개발 요청 1건)", to: "담당자 화면의 업체별 값" }

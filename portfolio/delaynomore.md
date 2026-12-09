@@ -6,7 +6,7 @@ category: portfolio
 tags: [SpringBoot, Java, React, PostgreSQL, OpenRouter, Portfolio]
 ---
 
-<span class="project-context">개인 프로젝트 · 2026.04 — 진행 중 · 기획부터 데모 배포까지 단독</span>
+<span class="project-context">개인 프로젝트 · 2026.04 — 2026.10 · 기획부터 데모 배포까지 단독</span>
 
 # DelayNoMore — AI 계획 실행 서비스
 

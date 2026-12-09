@@ -230,7 +230,7 @@ API 엔드포인트 하나가 메타데이터 테이블의 행 하나다. 데이
 | | |
 | :--- | :--- |
 | 역할·기간 | 기획 · 데이터 모델링 · API 설계 · 프론트/백엔드 · 평가 하네스 · 데모 배포 (단독) |
-| | 2026.04 ~ 진행 중 (v0.1.0 ~ v0.22.0) |
+| | 2026.04 ~ 2026.10 (v0.1.0 ~ v0.22.0) |
 | 기술 | Java · Spring Boot · React · PostgreSQL · OpenRouter · SSE · Docker · GitHub Actions · Oracle Cloud |
 | 링크 | [저장소](https://github.com/hello-pebble/DelayNoMore_Release) · [데모](https://delaynomoreapp.duckdns.org/) |
 
@@ -421,7 +421,7 @@ AI 코치를 도구 호출 에이전트로 전환하자 **프롬프트나 모델
 
 ## AdminCore — 운영 관리자 콘솔 백엔드
 
-2026.06 ~ 진행 중 · Java 21, Spring Boot 4.1, PostgreSQL, JPA, Flyway, Spring Security/JWT
+2026.06 ~ 2026.08 · Java 21, Spring Boot 4.1, PostgreSQL, JPA, Flyway, Spring Security/JWT
 
 **JWT는 서버가 상태를 들고 있지 않아, 계정을 정지시켜도 이미 발급된 토큰이 만료 전까지 유효하다.** 인증 필터가 서명 검증 후 계정 상태까지 확인하게 해, 유효한 서명을 가진 정지 계정을 차단했다.
 

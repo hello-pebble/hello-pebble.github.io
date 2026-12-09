@@ -1,27 +1,41 @@
 ---
 ---
+/* 색은 의미가 있을 때만 쓴다.
+   남색 = 링크, 빨강 = 옮기기 전(기각한 대안), 초록 = 옮긴 뒤. 나머지는 잉크와 종이. */
 :root {
-  --bg-color: #ffffff;
-  --text-color: #000000;
+  --bg-color: #f4f6f9;
+  --surface: #ffffff;
+  --text-color: #1a2230;
   --sidebar-bg: #ffffff;
-  --sidebar-text: #666666;
-  --sidebar-active: #000000;
-  --border-color: #eeeeee;
-  --toggle-bg: #000000;
+  --sidebar-text: #5b6575;
+  --sidebar-active: #1a2230;
+  --border-color: #dde2ea;
+  --hover: #e9edf3;
+  --toggle-bg: #1a2230;
   --toggle-text: #ffffff;
   --link-color: #1d3f6e;
+  --del: #a3303a;
+  --del-bg: #fceced;
+  --add: #1b6b45;
+  --add-bg: #e4f3ea;
 }
 
 [data-theme="dark"] {
-  --bg-color: #000000;
-  --text-color: #ffffff;
-  --sidebar-bg: #000000;
-  --sidebar-text: #999999;
+  --bg-color: #0e131a;
+  --surface: #151c26;
+  --text-color: #e6eaf0;
+  --sidebar-bg: #121821;
+  --sidebar-text: #9aa5b5;
   --sidebar-active: #ffffff;
-  --border-color: #333333;
-  --toggle-bg: #ffffff;
-  --toggle-text: #000000;
+  --border-color: #263040;
+  --hover: #1a2230;
+  --toggle-bg: #e6eaf0;
+  --toggle-text: #0e131a;
   --link-color: #8fb3dd;
+  --del: #f09098;
+  --del-bg: #2b161a;
+  --add: #70d39c;
+  --add-bg: #112519;
 }
 
 html {
@@ -52,6 +66,36 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--text-color);
 }
 
+:focus-visible {
+  outline: 2px solid var(--link-color);
+  outline-offset: 2px;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -48px;
+  z-index: 200;
+  padding: 8px 14px;
+  background: var(--text-color);
+  color: var(--bg-color);
+  border-radius: 4px;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
 /* 모든 페이지가 같은 가로 폭을 쓰도록 통일한다.
    (상세 페이지의 목차 레일 자리는 다른 페이지에서도 비워 두어 본문 위치가 흔들리지 않게 한다) */
 .wrapper {
@@ -61,16 +105,17 @@ h1, h2, h3, h4, h5, h6 {
   margin: 0 auto;
 }
 
+/* ── 사이드바 ── */
 .sidebar {
-  width: 200px;
+  width: 220px;
   background-color: var(--sidebar-bg);
   border-right: 1px solid var(--border-color);
   color: var(--text-color);
   height: 100vh;
-  padding: 40px 20px;
+  padding: 36px 22px;
   box-sizing: border-box;
   z-index: 100;
-  transition: all 0.3s;
+  transition: background-color 0.3s;
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
@@ -79,128 +124,44 @@ h1, h2, h3, h4, h5, h6 {
   overflow-y: auto;
 }
 
-.sidebar-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-  margin-top: 20px;
-}
-
 .sidebar-header {
-  margin-bottom: 5px;
-  padding: 0 4px;
+  padding: 0 0 0 12px;
 }
 
 .sidebar-title {
-  color: var(--text-color);
-  font-size: 1.5em;
-  font-weight: bold;
   display: block;
+  color: var(--text-color);
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: -0.035em;
   line-height: 1.2;
 }
 
 .sidebar-tagline {
   display: block;
-  font-size: 0.8em;
-  font-weight: normal;
-  margin-top: 2px;
+  margin-top: 3px;
   color: var(--sidebar-text);
-}
-
-.sidebar-nav-item {
-  text-decoration: none;
-  color: var(--sidebar-text);
-  font-size: 1.1em;
-  padding: 8px 4px;
-  transition: all 0.3s;
-  display: inline-block;
-}
-
-.sidebar-nav-item:hover, .sidebar-nav-item.active {
-  color: var(--sidebar-active);
-  font-weight: bold;
-}
-
-.sidebar-nav-group {
-  display: flex;
-  flex-direction: column;
-}
-
-.sidebar-submenu {
-  display: none;
-  flex-direction: column;
-  padding-left: 15px;
-  gap: 5px;
-  margin-top: 5px;
-}
-
-.sidebar-submenu.show {
-  display: flex;
-}
-
-.submenu-item {
-  font-size: 0.9em;
-  padding: 4px;
-  color: var(--sidebar-text);
-}
-
-.submenu-label {
-  font-size: 0.72em;
-  font-weight: bold;
-  color: var(--sidebar-text);
-  margin-top: 8px;
-  padding: 2px 4px;
-  letter-spacing: 0.05em;
-}
-
-.submenu-item:hover, .submenu-item.active {
-  color: var(--sidebar-active);
-}
-
-.project-menu-title {
-  padding-bottom: 1px;
-}
-
-.project-submenu {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin: 0 0 5px 10px;
-  padding-left: 9px;
-  border-left: 1px solid var(--border-color);
-}
-
-.project-submenu a {
-  padding: 3px 0;
-  color: var(--sidebar-text);
-  font-size: 0.76em;
-  line-height: 1.35;
-  text-decoration: none;
-}
-
-.project-submenu a:hover,
-.project-submenu a.active {
-  color: var(--sidebar-active);
-  font-weight: bold;
+  font-size: 0.82rem;
 }
 
 .sidebar-actions {
   display: flex;
   gap: 4px;
-  margin-top: 8px;
+  margin: 10px 0 0 -3px;
 }
 
 .icon-btn {
   display: inline-flex;
-  text-decoration: none;
   align-items: center;
   justify-content: center;
-  padding: 3px;
+  padding: 4px;
   background: transparent;
   border: none;
+  border-radius: 4px;
   color: var(--sidebar-text);
   cursor: pointer;
   line-height: 0;
+  text-decoration: none;
   transition: color 0.2s;
 }
 
@@ -213,9 +174,78 @@ h1, h2, h3, h4, h5, h6 {
   height: 15px;
 }
 
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 28px;
+}
+
+.sidebar-nav-item {
+  display: block;
+  padding: 7px 0 7px 12px;
+  border-left: 2px solid transparent;
+  color: var(--sidebar-text);
+  font-size: 1rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.sidebar-nav-item:hover {
+  color: var(--sidebar-active);
+}
+
+.sidebar-nav-item.active {
+  color: var(--sidebar-active);
+  border-left-color: var(--sidebar-active);
+}
+
+.sidebar-nav-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-submenu {
+  display: none;
+  flex-direction: column;
+  gap: 1px;
+  margin: 4px 0 0 12px;
+}
+
+.sidebar-submenu.show {
+  display: flex;
+}
+
+.submenu-item {
+  padding: 5px 0 5px 12px;
+  font-size: 0.86rem;
+  line-height: 1.4;
+}
+
+.submenu-label {
+  margin-top: 12px;
+  padding: 0 0 2px 12px;
+  color: var(--sidebar-text);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.submenu-label:first-child {
+  margin-top: 4px;
+}
+
+/* 이력서는 보조 링크로 맨 아래에 둔다 (좁은 화면에서는 가로 한 줄이라 간격을 주지 않는다) */
+@media (min-width: 769px) {
+  .sidebar-nav-item--secondary {
+    margin-top: 12px;
+  }
+}
+
+/* ── 본문 ── */
 .page-content {
   flex: 1;
-  padding: 60px 80px;
+  padding: 56px 72px 80px;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -245,31 +275,41 @@ h1, h2, h3, h4, h5, h6 {
   letter-spacing: -0.02em;
 }
 
-/* Emphasis: bold text only. 본문 인라인 링크에만 대표색을 쓴다
-   (이력서 항목·포트폴리오 카드는 각자 color를 고정해 두어 영향받지 않는다) */
+.main-content :not(pre) > code {
+  padding: 1px 5px;
+  border-radius: 3px;
+  background-color: var(--hover);
+  font-size: 0.9em;
+}
+
+/* 본문 인라인 링크에만 대표색을 쓴다
+   (이력서 항목·포트폴리오 행은 각자 color를 고정해 두어 영향받지 않는다) */
 .main-content a {
   color: var(--link-color);
+  text-underline-offset: 3px;
 }
 
 .main-content h1 {
-  font-size: 1.5em;
-  line-height: 1.4;
-  letter-spacing: -0.015em;
-  margin: 16px 0 18px;
+  margin: 14px 0 22px;
+  font-size: clamp(1.6rem, 2.6vw, 2.05rem);
+  font-weight: 800;
+  line-height: 1.32;
+  letter-spacing: -0.035em;
 }
 
 .main-content h2 {
   border-bottom: 1px solid var(--border-color);
-  padding-bottom: 7px;
+  padding-bottom: 8px;
   scroll-margin-top: 24px;
-  font-size: 1.12em;
+  font-size: 1.22rem;
+  font-weight: 750;
   line-height: 1.45;
-  margin: 48px 0 18px;
+  margin: 56px 0 20px;
 }
 
 .main-content h3 {
-  font-size: 1em;
-  margin: 28px 0 10px;
+  font-size: 1.04rem;
+  margin: 30px 0 10px;
 }
 
 .main-content p {
@@ -299,15 +339,33 @@ h1, h2, h3, h4, h5, h6 {
 .main-content table {
   width: 100%;
   border-collapse: collapse;
-  margin: 16px 0;
-  font-size: 0.95em;
+  margin: 18px 0;
+  font-size: 0.94em;
+  line-height: 1.6;
+}
+
+.main-content th,
+.main-content td {
+  border: 0;
+  border-bottom: 1px solid var(--border-color);
+  padding: 10px 16px 10px 0;
+  text-align: left;
+  vertical-align: top;
+}
+
+.main-content th {
+  border-bottom-color: var(--sidebar-text);
+  color: var(--sidebar-text);
+  font-size: 0.9em;
+  font-weight: 650;
 }
 
 .main-content pre {
   max-width: 100%;
   overflow-x: auto;
   border: 1px solid var(--border-color);
-  border-radius: 8px;
+  border-radius: 6px;
+  background-color: var(--surface);
   padding: 14px 16px;
   margin: 16px 0;
   font-size: 0.88em;
@@ -317,31 +375,22 @@ h1, h2, h3, h4, h5, h6 {
 .main-content pre code {
   display: block;
   min-width: 0;
-}
-
-.main-content th,
-.main-content td {
-  border: 1px solid var(--border-color);
-  padding: 8px 14px;
-  text-align: left;
-  vertical-align: top;
-}
-
-.main-content th {
-  background-color: var(--border-color);
+  padding: 0;
+  background: none;
 }
 
 .section-note {
-  font-size: 0.9rem;
-  line-height: 1.55;
+  display: block;
+  font-size: 0.92rem;
+  line-height: 1.6;
   color: var(--sidebar-text);
 }
 
-/* 기각한 대안 — 본문 흐름과 구분되는 방주로 둔다 */
+/* 기각한 대안 — diff 의 빨간 줄과 같은 색으로 본문 흐름과 구분되는 방주로 둔다 */
 .main-content blockquote.tradeoff {
   margin: 14px 0 20px;
   padding: 10px 0 10px 16px;
-  border-left: 3px solid var(--border-color);
+  border-left: 3px solid var(--del);
   color: var(--sidebar-text);
   font-size: 0.94em;
   line-height: 1.7;
@@ -382,130 +431,81 @@ h1, h2, h3, h4, h5, h6 {
   line-height: 1.7;
 }
 
+/* ── 프로젝트 상세 ── */
 .project-context {
   display: block;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
   color: var(--sidebar-text);
-  font-size: 0.82em;
-  font-weight: bold;
-  letter-spacing: 0.04em;
-}
-
-/* 상세 페이지 상단 30초 요약 — 무엇을/왜/담당 범위/검증한 것 */
-.project-summary-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin: 26px 0 0;
-}
-
-.project-summary-grid > div {
-  padding: 14px 16px;
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-}
-
-.project-summary-grid dt {
-  margin-bottom: 6px;
-  color: var(--sidebar-text);
-  font-size: 0.72em;
-  font-weight: bold;
-  letter-spacing: 0.06em;
-}
-
-.project-summary-grid dd {
-  margin: 0;
-  font-size: 0.88em;
-  line-height: 1.55;
+  font-size: 0.88rem;
+  font-weight: 500;
 }
 
 .project-page-nav {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  gap: 4px 20px;
   margin: 26px 0 38px;
 }
 
 .main-content .project-page-nav a {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
   min-width: 0;
-  padding: 12px 14px;
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
+  padding: 6px 0 6px 12px;
+  border-left: 2px solid var(--border-color);
   color: var(--text-color);
   text-decoration: none;
-  transition: border-color 0.2s, background-color 0.2s;
+  transition: border-color 0.2s;
 }
 
 .main-content .project-page-nav a:hover,
-.main-content .project-page-nav a:focus-visible,
 .main-content .project-page-nav a.active {
-  border-color: var(--sidebar-text);
-  background-color: var(--border-color);
-  outline: none;
+  border-left-color: var(--text-color);
 }
 
 .project-page-nav span {
   font-size: 0.9em;
-  font-weight: bold;
+  font-weight: 650;
 }
 
 .project-page-nav small {
   overflow: hidden;
   color: var(--sidebar-text);
-  font-size: 0.72em;
+  font-size: 0.78em;
   line-height: 1.35;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* 사이드바(왼쪽 메뉴)로 옮겨졌을 때는 카드가 아니라 세로 링크 목록으로 그린다.
-   위 카드 규칙은 좁은 화면 폴백에서 그대로 쓰인다. */
+/* 사이드바(왼쪽 메뉴)로 옮겨졌을 때는 세로 링크 목록으로 그린다.
+   위 규칙은 좁은 화면 폴백에서 그대로 쓰인다. */
 .sidebar-submenu .project-page-nav {
   display: block;
-  gap: 0;
-  margin: 2px 0 6px 8px;
-  border-left: 1px solid var(--border-color);
+  margin: 2px 0 6px 12px;
 }
 
 .sidebar-submenu .project-page-nav a {
   display: block;
-  padding: 4px 10px;
-  margin-left: -1px;
-  border: 0;
-  border-left: 2px solid transparent;
-  border-radius: 0;
+  padding: 4px 0 4px 12px;
+  border-left: 2px solid var(--border-color);
   color: var(--sidebar-text);
-  text-decoration: none;
-  outline: none;
   transition: color 0.2s, border-color 0.2s;
 }
 
-.sidebar-submenu .project-page-nav a:hover,
-.sidebar-submenu .project-page-nav a:focus-visible {
-  background-color: transparent;
-  border-color: transparent;
-  border-left-color: var(--border-color);
+.sidebar-submenu .project-page-nav a:hover {
   color: var(--sidebar-active);
 }
 
 .sidebar-submenu .project-page-nav a.active {
-  background-color: transparent;
-  border-color: transparent;
   border-left-color: var(--sidebar-active);
   color: var(--sidebar-active);
 }
 
 .sidebar-submenu .project-page-nav span {
-  font-size: 0.76em;
-  font-weight: normal;
+  font-size: 0.8rem;
+  font-weight: 500;
   line-height: 1.4;
-}
-
-.sidebar-submenu .project-page-nav a.active span {
-  font-weight: bold;
 }
 
 .sidebar-submenu .project-page-nav small {
@@ -541,35 +541,19 @@ h1, h2, h3, h4, h5, h6 {
   line-height: 1.45;
   color: var(--sidebar-text);
   font-weight: normal;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
   flex-shrink: 0;
   margin-left: auto;
 }
 
-.badge {
-  display: inline-block;
-  padding: 2px 12px;
-  border-radius: 12px;
-  font-size: 0.78em;
-  font-weight: bold;
-  color: var(--toggle-text);
-  background-color: var(--toggle-bg);
-  vertical-align: middle;
-}
-
-.badge.outline {
-  background-color: transparent;
-  color: var(--text-color);
-  border: 1px solid var(--text-color);
-}
-
 .main-content img {
   display: block;
   max-width: 100%;
-  margin: 20px auto;
+  margin: 24px auto;
   background-color: #ffffff;
   border: 1px solid var(--border-color);
-  border-radius: 12px;
+  border-radius: 6px;
 }
 
 /* 포트폴리오 이미지 크기 제어 (기본 .main-content img 규칙을 확실히 덮도록 img.클래스로 지정) */
@@ -616,7 +600,7 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: bold;
   color: var(--toggle-text);
   background-color: var(--toggle-bg);
-  border-radius: 8px;
+  border-radius: 4px;
   padding: 4px 6px;
 }
 
@@ -628,6 +612,8 @@ h1, h2, h3, h4, h5, h6 {
   font-size: 0.9em;
 }
 
+/* ── 이력서 ──
+   아래 기본 규칙은 인쇄에서도 쓰인다. 화면에서만 달라지는 부분은 바로 뒤 @media screen 에 둔다. */
 .resume-header {
   display: flex;
   justify-content: space-between;
@@ -684,7 +670,7 @@ h1, h2, h3, h4, h5, h6 {
 .resume-compact-section .resume-section-heading {
   margin: 0 0 16px;
   padding-bottom: 8px;
-  border-bottom: 2px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
 }
 
 .resume-compact-section > p {
@@ -771,10 +757,183 @@ h1, h2, h3, h4, h5, h6 {
   margin-bottom: 20px;
 }
 
+@media screen {
+  .resume-summary {
+    max-width: 40em;
+  }
+
+  .resume-compact-section .resume-section-heading {
+    margin-bottom: 18px;
+  }
+
+  .resume-skill-list strong {
+    display: block;
+  }
+
+  .resume-entry {
+    margin-top: 30px;
+  }
+
+  .resume-detail-link {
+    text-decoration: underline;
+    text-decoration-color: var(--border-color);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px;
+  }
+
+  .resume-detail-link:hover {
+    text-decoration-color: var(--link-color);
+  }
+
+  .resume-project-list article + article {
+    border-top: 1px solid var(--border-color);
+  }
+}
+
+/* ── 첫 화면 (index.md) ──
+   이름은 작게, 한 문장 소개를 크게. 그 아래 diff 로 바로 근거를 보인다. */
+.home-name {
+  display: block;
+  margin-bottom: 14px;
+  color: var(--sidebar-text);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.main-content .home-tagline {
+  max-width: 21em;
+  margin: 0;
+  font-size: clamp(1.8rem, 3.8vw, 2.7rem);
+  line-height: 1.26;
+  text-wrap: balance;
+  letter-spacing: -0.045em;
+}
+
+.home-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 28px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--sidebar-text);
+  font-size: 0.95rem;
+}
+
+.home-facts li {
+  margin: 0;
+}
+
+.home-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin-top: 18px;
+  font-weight: 600;
+}
+
+.home-section {
+  margin-top: 56px;
+}
+
+.home-section > h2 {
+  margin-top: 0;
+}
+
+/* ── 규칙을 옮긴 이력 (_includes/moves.html) ── */
+.moves {
+  display: grid;
+  gap: 22px;
+  margin: 22px 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.main-content .move {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  column-gap: 16px;
+  margin: 0;
+}
+
+.move-year {
+  padding-top: 1px;
+  color: var(--sidebar-text);
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.move-body {
+  min-width: 0;
+}
+
+.main-content .move-name {
+  display: inline-block;
+  margin-bottom: 6px;
+  color: var(--text-color);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.main-content .move-name:hover {
+  text-decoration: underline;
+}
+
+.main-content .move-line {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  margin: 0;
+  border-left: 3px solid;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.move-mark {
+  padding: 7px 0;
+  text-align: center;
+  font-weight: 800;
+}
+
+.move-text {
+  padding: 7px 14px 7px 2px;
+}
+
+.move-del {
+  border-left-color: var(--del);
+  background-color: var(--del-bg);
+}
+
+.move-del .move-mark {
+  color: var(--del);
+}
+
+.move-add {
+  border-left-color: var(--add);
+  background-color: var(--add-bg);
+}
+
+.move-add .move-mark {
+  color: var(--add);
+}
+
+/* 이력서 첫 화면에서만: 옮기기 전 줄이 먼저 보이고, 옮긴 뒤 줄이 차례로 붙는다 */
+@media (prefers-reduced-motion: no-preference) {
+  .moves--intro .move-add {
+    animation: move-in 0.5s ease-out both;
+    animation-delay: calc(0.4s + var(--i) * 0.2s);
+  }
+
+  @keyframes move-in {
+    from { opacity: 0; transform: translateY(-5px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
 /* ── 의사결정 다이어그램 ──
    인라인 SVG라서 data-theme 을 그대로 따라간다. 색은 여기서만 정의한다. */
 .dg {
-  --dg-surface: #fafafa;
+  --dg-surface: var(--surface);
   --dg-line: var(--border-color);
   --dg-good: #15803d;
   --dg-cost: #b45309;
@@ -787,7 +946,6 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 [data-theme="dark"] .dg {
-  --dg-surface: #0d0d0d;
   --dg-good: #4ade80;
   --dg-cost: #fbbf24;
   --dg-stop: #fb7185;
@@ -832,53 +990,8 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
-.career-nonemp {
-  margin-left: 4px;
-  padding: 0 5px;
-  border: 1px solid var(--border-color);
-  border-radius: 3px;
-  color: var(--sidebar-text);
-  font-size: 0.72em;
-  font-weight: normal;
-  white-space: nowrap;
-}
-
-.resume-placeholder {
-  display: inline-block;
-  padding: 1px 8px;
-  border: 1px dashed var(--sidebar-text);
-  border-radius: 4px;
-  color: var(--sidebar-text);
-  font-size: 0.85em;
-}
-
-/* Portfolio index */
-.portfolio-index-header {
-  margin-bottom: 44px;
-}
-
-.portfolio-index-header h1 {
-  margin: 6px 0 12px;
-  font-size: 2.15em;
-  letter-spacing: -0.035em;
-}
-
-.portfolio-eyebrow {
-  color: var(--sidebar-text);
-  font-size: 0.76em;
-  font-weight: bold;
-  letter-spacing: 0.14em;
-}
-
-.portfolio-index-header p {
-  max-width: 680px;
-  margin: 0;
-  color: var(--sidebar-text);
-  font-size: 1.05em;
-  line-height: 1.75;
-}
-
-.portfolio-section + .portfolio-section {
+/* ── 포트폴리오 목록 ── */
+.portfolio-section {
   margin-top: 48px;
 }
 
@@ -887,9 +1000,9 @@ h1, h2, h3, h4, h5, h6 {
   align-items: baseline;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 16px;
+  margin-bottom: 4px;
   padding-bottom: 8px;
-  border-bottom: 2px solid var(--border-color);
+  border-bottom: 1px solid var(--text-color);
 }
 
 .portfolio-section-heading h2 {
@@ -906,16 +1019,17 @@ h1, h2, h3, h4, h5, h6 {
 .portfolio-grid {
   display: flex;
   flex-direction: column;
-  margin-top: 8px;
 }
 
 .portfolio-card {
   display: grid;
-  grid-template-columns: 52px minmax(0, 1fr);
-  column-gap: 16px;
-  padding: 18px 6px;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  column-gap: 20px;
+  padding: 20px 10px;
+  margin: 0 -10px;
   box-sizing: border-box;
-  border-bottom: 1px solid var(--border-color);
+  /* 구분선은 본문 폭에 맞추고, 호버 배경만 좌우로 번지게 한다 */
+  background: linear-gradient(var(--border-color), var(--border-color)) bottom 0 left 10px / calc(100% - 20px) 1px no-repeat;
   color: var(--text-color);
   text-decoration: none;
 }
@@ -927,52 +1041,37 @@ h1, h2, h3, h4, h5, h6 {
 /* 호버/포커스 시 배경색만 바뀐다 (이동 애니메이션 없음) */
 .portfolio-card:hover,
 .portfolio-card:focus-visible {
-  background-color: var(--border-color);
-  outline: none;
+  background-color: var(--hover);
 }
 
+.portfolio-card:hover h3 {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* 왼쪽 칸: 기간. 순서가 아니라 언제 했는지가 정보다 */
 .portfolio-card-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: flex-start;
   grid-row: 1 / span 3;
-  padding-top: 2px;
+  padding-top: 3px;
 }
-
-.portfolio-card-number {
-  color: var(--sidebar-text);
-  font-size: 1.05em;
-  font-weight: bold;
-  font-variant-numeric: tabular-nums;
-}
-
-.portfolio-card h3 {
-  margin: 0 0 6px;
-  font-size: 1.05em;
-  line-height: 1.4;
-}
-
-.portfolio-card h3::after {
-  content: " →";
-  color: var(--sidebar-text);
-  font-weight: normal;
-}
-
 
 .portfolio-period {
-  margin-left: 6px;
   color: var(--sidebar-text);
-  font-size: 0.74em;
-  font-weight: normal;
+  font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.portfolio-summary {
+.portfolio-card h3 {
   margin: 0 0 6px;
-  color: var(--sidebar-text);
-  font-size: 0.9em;
-  line-height: 1.6;
+  font-size: 1.08rem;
+  line-height: 1.4;
+}
+
+.portfolio-summary {
+  margin: 0 0 8px;
+  font-size: 0.92rem;
+  line-height: 1.65;
 }
 
 .portfolio-summary em {
@@ -982,7 +1081,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .portfolio-stack {
   color: var(--sidebar-text);
-  font-size: 0.8em;
+  font-size: 0.8rem;
   line-height: 1.55;
 }
 
@@ -997,45 +1096,43 @@ h1, h2, h3, h4, h5, h6 {
     height: auto;
     position: relative;
     overflow-y: visible;
-    padding: 30px 20px;
+    padding: 28px 20px;
     border-right: none;
     border-bottom: 1px solid var(--border-color);
   }
 
   .sidebar-header {
-    margin-bottom: 20px;
+    margin-bottom: 16px;
+    padding-left: 0;
+    text-align: center;
+  }
+
+  .sidebar-actions {
+    justify-content: center;
+    margin-left: 0;
   }
 
   .sidebar-nav {
     flex-direction: row;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 15px;
+    gap: 4px 14px;
     margin-top: 0;
   }
 
   .sidebar-nav-item {
-    font-size: 1em;
-    margin: 0;
-    padding: 5px 10px;
+    padding: 5px 2px;
+    border-left: 0;
+    border-bottom: 2px solid transparent;
+    font-size: 0.95rem;
   }
 
-  .sidebar-actions {
-    justify-content: center;
-    margin-top: 12px;
+  .sidebar-nav-item.active {
+    border-bottom-color: var(--sidebar-active);
   }
 
   .page-content {
-    margin-left: 0;
-    padding: 30px 20px;
-  }
-
-  .portfolio-index-header {
-    margin-bottom: 34px;
-  }
-
-  .project-summary-grid {
-    grid-template-columns: 1fr;
+    padding: 28px 20px 56px;
   }
 
   .project-page-nav {
@@ -1047,22 +1144,19 @@ h1, h2, h3, h4, h5, h6 {
     white-space: normal;
   }
 
-  .portfolio-index-header h1 {
-    font-size: 1.75em;
-  }
-
   .portfolio-card {
-    grid-template-columns: 40px minmax(0, 1fr);
-    column-gap: 12px;
-    padding: 16px 2px;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 18px 10px;
   }
 
-  .resume-title {
-    font-size: 1.45em;
+  .portfolio-card-top {
+    grid-row: auto;
+    padding: 0 0 4px;
   }
 
-  .resume-tagline {
-    font-size: 0.8em;
+  .main-content .move {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 4px;
   }
 
   .resume-project-heading {
@@ -1083,7 +1177,8 @@ h1, h2, h3, h4, h5, h6 {
     margin: 12mm 14mm;
   }
 
-  .sidebar {
+  .sidebar,
+  .skip-link {
     display: none !important;
   }
 
@@ -1359,6 +1454,12 @@ h1, h2, h3, h4, h5, h6 {
   a {
     text-decoration: none !important;
     color: black !important;
+  }
+
+  /* 화면용 인라인 코드 배경은 인쇄본에 번지지 않게 한다 */
+  .main-content :not(pre) > code {
+    padding: 0;
+    background: none;
   }
 
   .badge {

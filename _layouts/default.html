@@ -6,9 +6,10 @@
     {%- assign is_project = true -%}
   {%- endif -%}
   <body>
+    <a class="skip-link" href="#main">본문으로 건너뛰기</a>
     <div class="wrapper">
       {%- include sidebar.html -%}
-      <main class="page-content" aria-label="Content">
+      <main class="page-content" id="main" aria-label="Content">
         <div class="main-content">
           {{ content }}
         </div>

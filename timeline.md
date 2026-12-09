@@ -4,10 +4,6 @@ title: "timeline"
 permalink: /timeline/
 ---
 
-<header class="portfolio-index-header">
-  <span class="portfolio-eyebrow">timeline</span>
-</header>
-
 # {{ site.data.timeline.thesis }}
 
 <span class="section-note">위 레인은 재직·교육, 아래 레인은 개인 프로젝트입니다. 표식 번호는 아래 목록 순서이고, 결과물이 없는 달은 비워 둡니다. 2026.10.23 기준.</span>
@@ -20,16 +16,7 @@ permalink: /timeline/
 
 ## 같은 판단이 네 번 반복됐습니다
 
-<div class="dg-wrap" markdown="1">
-
-| 시기 | 규칙이 있던 곳 | 옮긴 곳 |
-| :-- | :-- | :-- |
-| 2019 [항만 사용료](/portfolio/port-fee/) | 개발자 코드 (감면 1건 = 개발 요청 1건) | 담당자 화면의 업체별 값 |
-| 2024 [개방DB](/portfolio/api-management/) | API마다 파일 5~6개 | 메타데이터 엔진 1곳 (검증도 1곳) |
-| 2026 [DelayNoMore](/portfolio/delaynomore/) | 프론트 잠금 버튼 | 서버 `409` → 도구 노출 권한 |
-| 2026 [AdminCore](/portfolio/admincore/) | 로그인 시점 상태 검사 | 요청마다 재검사 (정지 토큰 차단) |
-
-</div>
+{% include moves.html %}
 
 ## 구간별로 남긴 것
 

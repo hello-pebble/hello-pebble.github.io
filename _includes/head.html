@@ -2,7 +2,7 @@
   <meta charset="utf-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  {%- assign resume_page = site.pages | where: "permalink", "/" | first -%}
+  {%- assign resume_page = site.pages | where: "permalink", "/resume/" | first -%}
   {%- assign page_title = page.title | default: resume_page.resume_name -%}
   {%- assign page_description = page.description | default: site.description | strip_html | normalize_whitespace -%}
   <title>{% if page.url == '/' %}{{ resume_page.resume_name }}{% else %}{{ resume_page.resume_name }} | {{ page_title }}{% endif %}</title>

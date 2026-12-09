@@ -6,7 +6,7 @@ category: portfolio
 tags: [Kotlin, SpringBoot, Python, FastAPI, PostgreSQL, Supabase, Vercel, Railway, Docker]
 ---
 
-<span class="project-context">개인 프로젝트 · 2026.08 — 진행 중 · 기획·구현·배포 구성 단독</span>
+<span class="project-context">개인 프로젝트 · 2026.08 — 2026.11 · 기획·구현·배포 구성 단독</span>
 
 # Backoffice AI — 업무·콘텐츠 자동화 운영 플랫폼
 
