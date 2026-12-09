@@ -51,7 +51,7 @@ permalink: /portfolio/api-management/
 
 | 구분 | 회사 프로젝트 | 개인 프로젝트 api-forge |
 | :--- | :--- | :--- |
-| 기간 | 2024.09 ~ 2025.01 | 2026.07 ~ 진행 중 |
+| 기간 | 2024.09 ~ 2025.01 | 2026.07 ~ 2026.08 |
 | 한 일 | 3인 팀에서 화면과 API 설계, 메타데이터 구조 설계, 동적 쿼리 엔진 구현 | 회사 구현 중 쿼리를 조합하는 부분만 직접 다시 구현 |
 | 구현에 포함된 기능 | 쿼리 조합 엔진, 샘플 URL 호출 검증, 호출 통계 대시보드, 권한 분리, v1/v2 버전 체계 | 쿼리 조합 엔진만 |
 | 사용 DB | MariaDB (기존 Tibero에서 이전) | H2, PostgreSQL |
@@ -62,7 +62,7 @@ permalink: /portfolio/api-management/
 
 ## 개인 프로젝트: api-forge {#reimplementation}
 
-<span class="project-context">개인 프로젝트 / 2026.07 ~ 진행 중 / Java 21, Spring Boot 3.5, jOOQ, Testcontainers, CI</span>
+<span class="project-context">개인 프로젝트 / 2026.07 ~ 2026.08 / Java 21, Spring Boot 3.5, jOOQ, Testcontainers, CI</span>
 
 회사에서 운영 검증까지 가지 못한 설계가 실제로 성립하는지 확인하려고, 회사 코드를 가져오지 않고 설계 의도만 옮겨 쿼리 조합 부분을 다시 구현했습니다. 테이블명과 컬럼명은 등록된 것만 허용하고, 공격 입력을 넣는 테스트를 CI(코드 변경 시 자동 빌드와 테스트)에서 실행해 SQL 인젝션 차단을 확인합니다.
 

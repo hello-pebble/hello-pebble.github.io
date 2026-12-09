@@ -122,7 +122,7 @@ Docker Compose로 환경을 이미지화하고 **DB는 컨테이너 밖으로 �
 | 역할·기간 | 화면·API 설계 · 메타데이터 구조 설계 · 동적 쿼리 엔진 구현 · 권한 분리 · 대시보드 |
 | | 3인 팀 · 2024.09 ~ 2025.01 (5개월) |
 | 기술 | Java · Spring · MyBatis · MariaDB · JSP · JavaScript · Chart.js |
-| 후속 | 쿼리 조합 부분만 클린룸 재구현 [api-forge](https://github.com/hello-pebble/api-forge) · 2026.07 ~ · Java 21 · Spring Boot 3.5 · jOOQ · Testcontainers |
+| 후속 | 쿼리 조합 부분만 클린룸 재구현 [api-forge](https://github.com/hello-pebble/api-forge) · 2026.07 ~ 2026.08 · Java 21 · Spring Boot 3.5 · jOOQ · Testcontainers |
 
 **핵심 성과**
 
