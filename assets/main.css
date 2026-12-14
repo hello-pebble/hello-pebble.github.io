@@ -832,104 +832,6 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: 600;
 }
 
-.home-section {
-  margin-top: 56px;
-}
-
-.home-section > h2 {
-  margin-top: 0;
-}
-
-/* ── 규칙을 옮긴 이력 (_includes/moves.html) ── */
-.moves {
-  display: grid;
-  gap: 22px;
-  margin: 22px 0 8px;
-  padding: 0;
-  list-style: none;
-}
-
-.main-content .move {
-  display: grid;
-  grid-template-columns: 4rem minmax(0, 1fr);
-  column-gap: 16px;
-  margin: 0;
-}
-
-.move-year {
-  padding-top: 1px;
-  color: var(--sidebar-text);
-  font-size: 0.95rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.move-body {
-  min-width: 0;
-}
-
-.main-content .move-name {
-  display: inline-block;
-  margin-bottom: 6px;
-  color: var(--text-color);
-  font-weight: 650;
-  text-decoration: none;
-}
-
-.main-content .move-name:hover {
-  text-decoration: underline;
-}
-
-.main-content .move-line {
-  display: grid;
-  grid-template-columns: 2.25rem minmax(0, 1fr);
-  margin: 0;
-  border-left: 3px solid;
-  font-size: 1rem;
-  line-height: 1.55;
-}
-
-.move-mark {
-  padding: 7px 0;
-  text-align: center;
-  font-weight: 800;
-}
-
-.move-text {
-  padding: 7px 14px 7px 2px;
-}
-
-.move-del {
-  border-left-color: var(--del);
-  background-color: var(--del-bg);
-}
-
-.move-del .move-mark {
-  color: var(--del);
-}
-
-.move-add {
-  border-left-color: var(--add);
-  background-color: var(--add-bg);
-}
-
-.move-add .move-mark {
-  color: var(--add);
-}
-
-/* 이력서 첫 화면에서만: 옮기기 전 줄이 먼저 보이고, 옮긴 뒤 줄이 차례로 붙는다 */
-@media (prefers-reduced-motion: no-preference) {
-  .moves--intro .move-add {
-    animation: move-in 0.5s ease-out both;
-    animation-delay: calc(0.4s + var(--i) * 0.2s);
-  }
-
-  @keyframes move-in {
-    from { opacity: 0; transform: translateY(-5px); }
-    to { opacity: 1; transform: none; }
-  }
-}
-
 /* ── 의사결정 다이어그램 ──
    인라인 SVG라서 data-theme 을 그대로 따라간다. 색은 여기서만 정의한다. */
 .dg {
@@ -1151,11 +1053,6 @@ h1, h2, h3, h4, h5, h6 {
 
   .portfolio-card {
     padding: 18px 10px;
-  }
-
-  .main-content .move {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 4px;
   }
 
   .resume-project-heading {

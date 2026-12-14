@@ -10,11 +10,6 @@ permalink: /
   <p class="portfolio-links"><a href="{{ '/resume/' | relative_url }}">이력서</a><a href="{{ '/resume/career-description/' | relative_url }}">경력기술서</a><a href="https://github.com/hello-pebble" target="_blank" rel="noopener noreferrer">GitHub</a></p>
 </header>
 
-<section class="home-section">
-<h2>{{ site.data.moves.thesis }}</h2>
-{% include moves.html intro=true %}
-</section>
-
 <section class="portfolio-section" aria-labelledby="lead-projects">
   <div class="portfolio-section-heading">
     <h2 id="lead-projects">대표 프로젝트</h2>
