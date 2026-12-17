@@ -4,7 +4,7 @@ title: "PMS 포트폴리오 비교본"
 permalink: /review/portfolio/pms/
 ---
 
-<span class="project-context">회사 프로젝트 · 2022.11 — 2024.12 · Java · Spring Boot · MyBatis · MariaDB · JSP · JavaScript</span>
+<span class="project-context">회사 프로젝트 · 2022.11 — 2025.01 · Java · Spring Boot · MyBatis · MariaDB · JSP · JavaScript</span>
 
 # 공정 관리 솔루션 — 중복 작업 배분과 저장 유실 방지
 

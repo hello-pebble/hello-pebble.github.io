@@ -31,7 +31,7 @@ Java·Spring 기반 라벨링 공정 관리 시스템, 공공데이터 조회 AP
 
 # 1. 공정 관리 솔루션 작업 배분과 저장 안정화
 
-**미디어그룹사람과숲 · 2022.11 ~ 2024.12 · Java, Spring Boot, MyBatis, MariaDB, JSP, JavaScript**
+**미디어그룹사람과숲 · 2022.11 ~ 2025.01 · Java, Spring Boot, MyBatis, MariaDB, JSP, JavaScript**
 
 ![PMS 업무 흐름 — 매니저 배분, 작업자 라벨링, 검수 반려, 검수 통과 데이터 납품](/assets/images/portfolio/pms-workflow.svg)
 

@@ -23,7 +23,7 @@ permalink: /
       <span class="portfolio-stack">회사 Java 8, Spring MVC, eGovFrame, MyBatis, MariaDB / 재구현 Java 21, jOOQ, Testcontainers</span>
     </a>
     <a class="portfolio-card portfolio-card--lead" href="{{ '/portfolio/pms/' | relative_url }}">
-      <h3>공정 관리 솔루션(PMS) <span class="portfolio-period">회사 / 2022.11–2024.12</span></h3>
+      <h3>공정 관리 솔루션(PMS) <span class="portfolio-period">회사 / 2022.11–2025.01</span></h3>
       <p class="portfolio-summary">AI 학습데이터 공정 관리 시스템을 26개월간 개발하고 운영했습니다. 저장 유실 장애의 원인을 나눠 조치했고, 배포 후 3~4개월간 사용 문의가 월 20건에서 1~2건으로 줄었습니다.</p>
       <p class="portfolio-meta">근거: 문의 응대 기록(엑셀)의 평균, 운영 중 큰 에러 없음 / 한계: 배포 시간과 복구 시간은 측정하지 않음</p>
       <span class="portfolio-stack">Java, Spring Boot, MyBatis, MariaDB, Docker, GitLab CI</span>

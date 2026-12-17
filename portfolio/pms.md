@@ -4,7 +4,7 @@ title: "공정 관리 솔루션(PMS) 개발 및 운영"
 permalink: /portfolio/pms/
 ---
 
-<span class="project-context">회사 프로젝트 · 2022.11 — 2024.12 · Java · Spring Boot · FastAPI · Docker · GitLab CI · MariaDB</span>
+<span class="project-context">회사 프로젝트 · 2022.11 — 2025.01 · Java · Spring Boot · FastAPI · Docker · GitLab CI · MariaDB</span>
 
 # 공정 관리 솔루션(PMS) — 라벨링 작업을 멈추지 않게 하는 운영
 
