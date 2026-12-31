@@ -46,7 +46,7 @@ permalink: /
     <li><a href="{{ '/portfolio/gov-data-service/' | relative_url }}"><strong>정부 공문서 학습데이터 조회 서비스</strong><span>폐쇄망 HWP 파싱</span><small>회사 / 2023.08–2024.02</small></a></li>
     <li><a href="{{ '/portfolio/lms/' | relative_url }}"><strong>사내 교육 플랫폼(LMS)</strong><span>회원, 역할, 운영관리 백엔드</span><small>회사 / 2020.12–2021.03</small></a></li>
     <li><a href="{{ '/portfolio/port-fee/' | relative_url }}"><strong>항만 시설 사용료 관리 시스템</strong><span>세율을 데이터로 분리</span><small>회사 / 2019.05–2020.07</small></a></li>
-    <li><a href="{{ '/portfolio/oauth-sso/' | relative_url }}"><strong>Gateway 단일 진입점 인증/인가 검증</strong><span>JWT, 서비스별 권한 검증</span><small>개인 / 2026.01–2026.03</small></a></li>
+    <li><a href="{{ '/portfolio/oauth-sso/' | relative_url }}"><strong>Gateway 단일 진입점 인증/인가 검증</strong><span>JWT, 서비스별 권한 검증</span><small>개인 / 2026.01–2026.03 구현, 2026.10 보안 보완</small></a></li>
     <li><a href="{{ '/portfolio/admincore/' | relative_url }}"><strong>AdminCore</strong><span>운영 관리자 콘솔 백엔드</span><small>개인 / 2026.06–2026.08</small></a></li>
     <li><a href="{{ '/portfolio/backoffice-ai/' | relative_url }}"><strong>Backoffice AI</strong><span>업무와 콘텐츠 자동화 플랫폼</span><small>개인 / 2026.08–2026.11</small></a></li>
     <li><a href="{{ '/portfolio/readingroom/' | relative_url }}"><strong>ReadingRoom</strong><span>독서 기록·공유 웹서비스</span><small>개인 / 2026.11– 진행 중</small></a></li>

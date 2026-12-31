@@ -79,13 +79,13 @@ phase마다 **계획 문서**로 배경·설계·엣지케이스·테스트 계�
 | | |
 | :--- | :--- |
 | **역할** | 인증 구조 설계 · JWT/Refresh Token 발급 · JWKS 기반 검증 · Gateway 라우팅 · 동시성 락 설계 · Compose 통합 구성 |
-| **기간** | 2026.01 ~ 2026.03 · 기술 검증 프로젝트 |
-| **핵심 성과** | 접근 제어 **4개 시나리오 실요청 검증** · 다중 모듈 **Compose 통합 기동** · 선택하지 않은 대안까지 TDR·Decision Log로 기록 |
+| **기간** | 2026.01–2026.03 구현, 2026.10 보안 보완 · 기술 검증 프로젝트 |
+| **핵심 성과** | 접근 제어 **4개 시나리오 실요청 검증** · 다중 모듈 **Compose 통합 기동** · 선택하지 않은 대안까지 TDR·Decision Log로 기록 · 2026.10 보완 후 자동 테스트 **135개**, 로컬 HTTPS·PostgreSQL 연결 검사 **68개** 통과 |
 | **기술** | Kotlin, Spring Boot, Spring Security, OAuth2/JWT, Spring Cloud Gateway(WebFlux), PostgreSQL, Docker Compose |
 
 [github.com/hello-pebble/auth-gateway-platform](https://github.com/hello-pebble/auth-gateway-platform)
 
-인증 서버가 JWT를 중앙 발급하고 Gateway·Resource Server가 각자 검증하는 구조를 다중 모듈(Auth·Gateway·Matching·Task·Preview·Admin)로 구성한 실험이다. 각 모듈의 업무 기능이 아니라 "공개 라우트를 가진 서비스 · 보호 API를 가진 서비스 · 내부 API만 가진 서비스"라는 역할 구분이 핵심이다.
+인증 서버가 JWT를 중앙 발급하고, Gateway가 아닌 각 Resource Server가 검증하는 구조를 다중 모듈(Auth·Gateway·Matching·Task·Preview·Admin)로 구성한 실험이다. 각 모듈의 업무 기능이 아니라 "공개 라우트를 가진 서비스 · 보호 API를 가진 서비스 · 내부 API만 가진 서비스"라는 역할 구분이 핵심이다.
 
 ## 핵심 문제
 
@@ -93,9 +93,11 @@ Gateway를 단일 진입점으로 구성했을 때 공개·보호·내부 경로
 
 ## 핵심 의사결정
 
-**1. 인증 상태는 Stateless JWT로.** Redis 세션은 즉시 무효화가 가능하지만 **Redis가 단일 장애점**이 되고, Opaque Token은 매 요청 introspection으로 레이턴시가 늘어난다. Auth가 RSA 개인키로 서명하고 공개키를 JWKS로 제공해, 각 서비스가 공개키로 서명·만료를 직접 검증하도록 했다. **감수한 것도 같은 문서에 적었다** — 발급된 토큰의 중앙 회수 어려움, 권한 변경의 즉시 미반영, 키 보관·순환이 새로운 핵심 과제가 된다는 점. 선택하지 않은 것은 코드에서도 걷어냈다(미사용 Redis 의존성 −60줄).
+**1. 인증 상태는 Stateless JWT로.** Redis 세션은 즉시 무효화가 가능하지만 **Redis가 단일 장애점**이 되고, Opaque Token은 매 요청 introspection으로 레이턴시가 늘어난다. Auth가 RSA 개인키로 서명하고 공개키를 JWKS로 제공해, 각 서비스가 공개키로 서명·시간·issuer·audience·용도를 직접 검증하도록 했다. **감수한 것도 같은 문서에 적었다** — 발급된 토큰의 중앙 회수 어려움, 권한 변경의 즉시 미반영, 키 보관·순환이 새로운 핵심 과제가 된다는 점. 선택하지 않은 것은 코드에서도 걷어냈다(미사용 Redis 의존성 −60줄).
 
-**2. Gateway는 통과, 서비스는 재검증.** 호스트에 공개한 포트는 Gateway의 8000 하나이고, Gateway는 라우팅과 Cookie→Bearer 변환만 담당한다. JWT 서명과 역할 정책은 각 Resource Server가 자신의 규칙으로 다시 판단한다 — **Gateway만 검사하고 내부를 신뢰하는 구조는 진입점이 뚫리는 순간 전부 뚫리기 때문이다.**
+**2. Gateway는 통과, 검증은 각 서비스.** 호스트에 공개한 포트는 Gateway의 8000 하나이고, Gateway는 라우팅, Cookie→Bearer 변환, CSRF 검사를 담당하며 JWT를 검증하지 않는다. JWT 서명과 역할 정책은 각 Resource Server가 자신의 규칙으로 판단한다 — **Gateway만 검사하고 내부를 신뢰하는 구조는 진입점이 뚫리는 순간 전부 뚫리기 때문이다.**
+
+**3. Refresh Token은 PostgreSQL에 두고 교체한다 (2026.10).** 메모리(`ConcurrentHashMap`) 저장을 해시·계열·만료 저장으로 바꿨다. 같은 계열의 재사용이 확인되면 현재 Refresh까지 폐기한다. 대신 정상적인 동시 갱신도 재로그인을 요구할 수 있다.
 
 ## 대표 구현 — 경계별 책임을 실제 요청으로 검증
 
@@ -113,8 +115,9 @@ Gateway를 단일 진입점으로 구성했을 때 공개·보호·내부 경로
 | 검증 항목 | 확인 결과 |
 | :--- | :--- |
 | 시나리오 1~4 | 실제 요청으로 전부 확인 |
-| 모듈별 빌드 | 애플리케이션 모듈 빌드와 전체 테스트 통과 |
-| 통합 실행 | 전체 애플리케이션 + PostgreSQL을 Compose로 기동하고 health 확인 |
+| 자동 테스트 (2026-10-23) | 135개 통과, 실패·오류·생략 0 |
+| 로컬 HTTPS·PostgreSQL 연결 (2026-10-23) | 68개 검사 통과 |
+| 통합 실행 | 전체 애플리케이션 + PostgreSQL을 Compose로 기동하고 health 확인 (2026.10 보완 때는 Docker 이미지를 새로 빌드하지 않음) |
 
 기능 하나를 만드는 순서를 **문제 정의 → 접근법 A/B/C 비교 → 설계 문서 → TDD → 버그 리포트 → 시나리오 정리**로 고정했고, 이 사이클이 남긴 TDR·Decision Log·버그 리포트가 코드와 같은 저장소에서 버전 관리된다.
 
@@ -122,7 +125,7 @@ Gateway를 단일 진입점으로 구성했을 때 공개·보호·내부 경로
 
 직접 구현해 본 결론은 역설적이다. JWT 발급과 검증 자체는 구현 가능했지만, **키 관리·Refresh Token 보안·표준 준수까지 고려하면 인증 서버의 책임이 빠르게 복잡해졌다.** 검증된 인증 솔루션을 써야 하는 이유와 도입 시 확인할 지점(키 순환, 토큰 폐기, 경계별 재검증)을 몸으로 이해한 것이 이 실험의 가장 큰 수확이다.
 
-**한계** — 상용 인증 서버 수준의 보안성을 검증한 것은 아니다. Auth 재시작 시 RSA 키가 새로 생성돼 기존 JWT가 무효화되며 키 교체·폐기 시나리오는 검증하지 못했다. Refresh Token 탈취 대응, 그리고 Admin → Matching 호출이 사용자 JWT를 전달해 서비스 자체의 신원을 증명하지 못하는 문제(client credentials·토큰 교환·mTLS)가 다음 과제다.
+**한계** — 상용 인증 서버 수준의 보안성을 검증한 것은 아니다. 실제 운영 주소에는 배포하지 않았다. Auth 재시작 시 RSA 키가 새로 생성돼 기존 JWT가 무효화되며 키 교체·폐기 시나리오는 검증하지 못했다. 이미 발급된 Access Token의 즉시 폐기, 그리고 Admin → Matching 호출이 사용자 JWT를 전달해 서비스 자체의 신원을 증명하지 못하는 문제(client credentials·토큰 교환·mTLS)가 다음 과제다.
 
 ---
 

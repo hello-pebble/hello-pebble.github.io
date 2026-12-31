@@ -6,11 +6,11 @@ category: portfolio
 tags: [Kotlin, SpringBoot, SpringSecurity, OAuth2, JWT, MSA, DockerCompose]
 ---
 
-<span class="project-context">개인 프로젝트 · 2026.01 — 2026.03 · 기술 검증 프로젝트</span>
+<span class="project-context">개인 프로젝트 · 2026.01–2026.03 구현, 2026.10 보안 보완 · 기술 검증 프로젝트</span>
 
 # Gateway 단일 진입점에서의 인증/인가 검증
 
-- **검증한 것** 인증 서버가 JWT를 중앙 발급하고 Gateway와 각 Resource Server가 JWKS 공개키로 직접 검증하는 구조가 실제로 성립하는지 확인했습니다.
+- **검증한 것** 인증 서버가 JWT를 중앙 발급하고, Gateway가 아닌 각 Resource Server가 JWKS 공개키로 직접 검증하는 구조가 실제로 성립하는지 확인했습니다.
 - **담당** 다중 모듈(Auth·Gateway·Task·Preview·Admin)의 인증 구조 설계부터 토큰 발급, 검증, Gateway 라우팅, Docker Compose 통합으로 구성했습니다.
 - **검증 방식** 주장이 아니라 Compose로 띄운 모듈에 직접 요청해, 경계별 네 시나리오의 응답 코드로 확인했습니다.
 - **기록** 선택하지 않은 대안과 선택이 가져온 비용까지 같은 문서에 적어, 저장소에 공개했습니다.
@@ -59,23 +59,25 @@ tags: [Kotlin, SpringBoot, SpringSecurity, OAuth2, JWT, MSA, DockerCompose]
 
 ## 01. 매 요청마다 인증 서버에 묻지 않기로 했습니다 {#distributed-auth}
 
-서비스가 여러개인데 요청마다 인증 서버에 토큰이 유효한지 물으면, 인증 서버가 모든 트래픽의 병목이자 단일 장애점이 됩니다. 그래서 검증 권한을 각 서비스로 내려보내기로 했습니다. Auth가 RSA 개인키로 JWT를 서명하고 공개키를 JWKS 엔드포인트로 공개하면, 각 서비스는 그 공개키로 서명과 만료를 스스로 판단할 수 있습니다.
+서비스가 여러개인데 요청마다 인증 서버에 토큰이 유효한지 물으면, 인증 서버가 모든 트래픽의 병목이자 단일 장애점이 됩니다. 그래서 검증 권한을 각 서비스로 내려보내기로 했습니다. Auth가 RSA 개인키로 JWT를 서명하고 공개키를 JWKS 엔드포인트로 공개하면, 각 서비스는 그 공개키로 서명·시간·issuer·audience·용도를 스스로 판단할 수 있습니다.
 
 ![로그인부터 API 응답까지 — Gateway를 거쳐 각 서비스가 JWKS 공개키로 JWT를 직접 검증하는 흐름](/assets/images/portfolio/oauth-request-flow.svg){:.portfolio-diagram}
 
 문제는 이 선택이 공짜가 아니라는 것입니다. 서버가 토큰 상태를 들고 있지 않으니, 발급한 토큰을 중간에 무효화할 방법도 같이 사라집니다.
 
-- **Refresh Token Rotation** `/api/v1/refresh`는 Cookie의 Refresh Token을 서버 저장값과 대조합니다. 일치하면 기존 값을 지우고 새 토큰 쌍을 발급하고, **불일치하면 저장된 토큰까지 삭제하고 거부합니다.** 탈취된 옛 토큰이 다시 들어오면 정상 토큰도 함께 죽는 쪽을 택한 것입니다.
-- **남은 공백** 저장소가 `ConcurrentHashMap` 인메모리라 **재시작 시 초기화되고 다중 인스턴스 상태를 공유하지 못합니다.** 인터페이스는 유지해 외부 저장소 구현으로 교체할 수 있게 뒀고, 토큰 family 추적과 재사용 탐지 자동화 테스트는 아직 없습니다.
+- **Refresh Token Rotation** `/api/v1/refresh`는 Cookie의 Refresh Token을 서버에 저장한 해시와 대조합니다. 일치하면 새 토큰 쌍으로 교체하고, **같은 계열의 이전 토큰이 다시 들어오면 현재 Refresh Token까지 폐기합니다.** 탈취와 정상 중복 전송을 구별할 수 없어, 정상적인 동시 갱신도 재로그인을 요구할 수 있다는 비용을 받아들였습니다.
+- **저장소 교체 (2026.10)** 처음에는 `ConcurrentHashMap` 인메모리라 재시작하면 초기화됐습니다. 지금은 PostgreSQL에 해시·계열·만료를 저장하고, 사용자 행을 잠근 한 트랜잭션에서 교체합니다.
+- **남은 공백** 이미 발급된 Access Token은 즉시 폐기되지 않습니다.
 - **기록** 전문은 [Decision Log](https://github.com/hello-pebble/auth-gateway-platform/blob/main/docs/DECISION_LOG_WHY.md)에 있으며, "아직 검증하지 않은 것"(동시 처리량, 인스턴스 증가에 따른 변화, Auth·DB 장애 시 사용자 흐름)도 성과와 구분해 같은 문서에 적었습니다.
 
 ## 02. Gateway만 믿으면, 뚫리는 순간 전부 뚫립니다 {#gateway-auth}
 
-검증을 분산했으니 다음 질문은 "그럼 Gateway는 뭘 하나"입니다. 흔한 답은 Gateway에서 인증을 전부 처리하고 내부는 신뢰하는 것이지만, 그러면 진입점 하나가 뚫리는 순간 뒤의 서비스가 전부 같이 뚫립니다. 그래서 Gateway는 **통과만**, 판단은 **각 서비스가 다시** 하도록 나눴습니다.
+검증을 분산했으니 다음 질문은 "그럼 Gateway는 뭘 하나"입니다. 흔한 답은 Gateway에서 인증을 전부 처리하고 내부는 신뢰하는 것이지만, 그러면 진입점 하나가 뚫리는 순간 뒤의 서비스가 전부 같이 뚫립니다. 그래서 Gateway는 토큰을 검증하지 않고, **검증과 인가는 각 서비스가** 하도록 나눴습니다.
 
 - **공개 포트** Compose 환경에서 호스트에 연 포트는 Gateway의 8000 하나뿐입니다.
-- **Gateway 역할** Spring Cloud Gateway(WebFlux) 기반 논블로킹 필터 체인으로 라우팅과 Cookie→Bearer 변환만 담당합니다. 변환 필터는 `Authorization` 헤더가 이미 있으면 그대로 통과시키고, 없을 때만 `accessToken` Cookie 값으로 Bearer 헤더를 채웁니다. Cookie도 없으면 요청을 건드리지 않습니다.
-- **서비스 역할** JWT 서명과 역할 정책은 각 Resource Server가 자신의 규칙으로 다시 판단합니다.
+- **Gateway 역할** Spring Cloud Gateway(WebFlux) 기반 논블로킹 필터 체인으로 라우팅, Cookie→Bearer 변환, CSRF 검사를 담당하며 JWT는 검증하지 않습니다. 변환 필터는 로그인·가입·갱신을 제외한 `/api/` 경로에서 `Authorization` 헤더가 없을 때만 `accessToken` Cookie 값으로 Bearer 헤더를 채웁니다.
+- **CSRF 검사** Cookie를 Bearer로 바꿔도 브라우저의 자동 쿠키 전송 위험은 남으므로, 변경 요청은 변환 전에 CSRF 토큰을 확인합니다. Bearer를 직접 보내는 사용자 API(로그인·갱신·로그아웃·가입 제외)와 OAuth 토큰 관련 경로는 제외합니다.
+- **서비스 역할** 각 Resource Server가 JWT의 서명·시간·issuer·audience·용도를 검증하고 자신의 역할 정책으로 인가를 판단합니다.
 
 이 역할 분담이 말로만 성립하는 게 아니라는 것을, 네 가지 시나리오의 **실제 요청**으로 확인했습니다.
 
@@ -90,12 +92,12 @@ tags: [Kotlin, SpringBoot, SpringSecurity, OAuth2, JWT, MSA, DockerCompose]
 
 <ol class="diagram-callouts">
 <li markdown="1">
-**Gateway — 판단하지 않고 통과시킵니다.**
-Spring Cloud Gateway(WebFlux)의 논블로킹 필터 체인에서 경로 라우팅과 Cookie→Bearer 변환만 수행합니다. 토큰이 유효한지, 권한이 되는지는 여기서 결정하지 않습니다. Gateway가 인가까지 책임지면 규칙이 한곳에 모여 편하지만, 그 한곳이 뚫릴 때 전부 뚫립니다.
+**Gateway — 토큰은 판단하지 않습니다.**
+Spring Cloud Gateway(WebFlux)의 논블로킹 필터 체인에서 경로 라우팅, Cookie→Bearer 변환, Cookie 기반 변경 요청의 CSRF 검사를 수행합니다. 토큰이 유효한지, 권한이 되는지는 여기서 결정하지 않습니다. Gateway가 인가까지 책임지면 규칙이 한곳에 모여 편하지만, 그 한곳이 뚫릴 때 전부 뚫립니다.
 </li>
 <li markdown="1">
 **보호 경로 — 검증 주체는 각 서비스입니다.**
-Resource Server가 JWKS로 받아 둔 공개키로 서명과 만료를 직접 판단합니다. Auth에 다시 묻지 않으므로 인증 서버가 트래픽 경로에서 빠지고, 대신 각 서비스가 자기 규칙으로 인가를 한 번 더 결정합니다. Admin → Matching 호출에서 양쪽이 각각 `ROLE_ADMIN`을 확인하는 것이 이 구조 때문입니다.
+Resource Server가 JWKS로 받아 둔 공개키로 서명·시간·issuer·audience·용도를 직접 판단합니다. Auth에 다시 묻지 않으므로 인증 서버가 트래픽 경로에서 빠지고, 대신 각 서비스가 자기 규칙으로 인가를 한 번 더 결정합니다. Admin → Matching 호출에서 양쪽이 각각 `ROLE_ADMIN`을 확인하는 것이 이 구조 때문입니다.
 </li>
 <li markdown="1">
 **내부 경로 — 막은 게 아니라 문을 안 냈습니다.**
@@ -139,21 +141,22 @@ A를 고른 대가는 B가 주려던 것을 잃는 것입니다. 발급된 토�
 | 검증 항목 | 확인 결과 |
 | :--- | :--- |
 | 경계별 시나리오 4건 | 실제 요청으로 전부 확인했습니다. (02 표 참조) |
-| 모듈별 빌드 | 애플리케이션 모듈 빌드와 전체 테스트가 통과했습니다. |
-| 통합 실행 | 애플리케이션과 PostgreSQL을 Compose로 기동하고 health를 확인했습니다. |
-| JWT `aud` 클레임 | 발급 단위 테스트로 확인했습니다. **발급 쪽 테스트이지 Resource Server의 audience 검증 테스트는 아닙니다.** |
-| Cookie→Bearer 변환 · RTR | 코드로만 확인했고, 자동화 테스트는 아직 없습니다. |
-| JWKS 통합 검증 | 유효·위조·만료 JWT를 실제로 통과시켜 본 통합 테스트는 없습니다. 설정 확인까지입니다. |
+| 자동 테스트 (2026-10-23) | 전체 빌드와 135개 테스트가 통과했습니다. |
+| 로컬 HTTPS·PostgreSQL 연결 (2026-10-23) | 68개 검사가 통과했습니다. 실제 운영 주소에서 확인한 것은 아닙니다. |
+| 토큰 검증 | 서명·시간·issuer·서비스별 audience·용도 검증을 자동 테스트로 확인했습니다. |
+| Refresh 교체·재사용 | PostgreSQL에서 동시 갱신과 재사용 계열 폐기를 자동 테스트로 확인했습니다. |
+| Cookie→Bearer 변환·CSRF | Gateway 자동 테스트로 확인했습니다. |
+| 통합 실행 | 애플리케이션과 PostgreSQL을 Compose로 기동하고 health를 확인했습니다. 2026.10 보완 때는 Docker 이미지를 새로 빌드하지 않았습니다. |
 
 직접 구현해 본 결론은 역설적입니다. JWT 발급과 검증 자체는 구현할 수 있었지만, 키 관리·Refresh Token 보안·표준 준수까지 고려하면 인증 서버의 책임이 빠르게 복잡해졌습니다. **실제 서비스에서 검증된 인증 솔루션을 써야 하는 이유**와 도입 시 확인해야 할 지점(키 순환, 토큰 폐기, 경계별 재검증)을 몸으로 이해한 것이 이 실험의 가장 큰 수확입니다.
 
 ### 아직 못 푼 문제
 
 - 상용 인증 서버 수준의 보안성을 검증한 것은 아닙니다.
+- 실제 운영 주소에는 배포하지 않았습니다. 실제 도메인의 HTTPS 설정과 Google 로그인 왕복도 확인하지 못했습니다.
 - Auth 재시작 시 RSA 키가 새로 생성되어 기존 JWT가 무효화되며, 키 교체·폐기 시나리오는 검증하지 못했습니다.
-- Refresh Token 탈취·재사용 대응은 검증하지 못했습니다.
 - Admin → Matching 호출은 사용자 JWT를 전달하므로 서비스 자체의 신원은 증명하지 않습니다. client credentials·토큰 교환·mTLS를 다음 과제로 두었습니다.
-- issuer·audience 검증과 JWKS 캐시 TTL·키 회전 정책은 **완료 기능으로 주장하지 않습니다.** 현재 확인된 범위는 서명 검증과 역할 매핑까지입니다.
+- JWKS 캐시 TTL·키 회전 정책은 **완료 기능으로 주장하지 않습니다.**
 - 트래픽 제어용 Waiting Room은 auth-module에 등록 요청을 즉시 허용하는 프로토타입만 있습니다. Redis 기반 순번·배치 진입과 Rate Limit은 구현이 아니라 확장 방향입니다.
 
 <span class="section-note">실제 팀 프로젝트에 적용해 지표를 측정한 결과가 아니라, 단일 진입점 뒤에서 인증/인가 시나리오가 성립하는지를 실제 요청으로 확인한 아키텍처 실험입니다.</span>
@@ -162,6 +165,7 @@ A를 고른 대가는 B가 주려던 것을 잃는 것입니다. 발급된 토�
 
 - [github.com/hello-pebble/auth-gateway-platform](https://github.com/hello-pebble/auth-gateway-platform) — 소스 코드
 - [dev-cycle.md](https://github.com/hello-pebble/auth-gateway-platform/blob/main/docs/how-i-work/dev-cycle.md) — 기능 하나를 만드는 실제 순서
+- [보안 보완 결과](https://github.com/hello-pebble/auth-gateway-platform/blob/main/docs/engineering/2026-10-23-operations-security-result.md) — 2026.10 보완 내용과 검증 결과
 - [Decision Log](https://github.com/hello-pebble/auth-gateway-platform/blob/main/docs/DECISION_LOG_WHY.md) — 설계 결정마다 고르지 않은 대안과 그 이유
 - [token_strategy_guide.md](https://github.com/hello-pebble/auth-gateway-platform/blob/main/docs/auth/token_strategy_guide.md) — Access·Refresh Token 수명과 전달 방식
 - [TRAFFIC_CONTROL_STRATEGY.md](https://github.com/hello-pebble/auth-gateway-platform/blob/main/docs/TRAFFIC_CONTROL_STRATEGY.md) — Waiting Room·Rate Limit 확장 방향

@@ -374,11 +374,13 @@ AI 코치를 도구 호출 에이전트로 전환하자 **프롬프트나 모델
 
 행정안전부 개방데이터 시범 사업이다. 4인 팀에 Java를 다룰 사람이 적어 백엔드와 서버 세팅을 맡아 이끌었다.
 
-**문제** — 개방 대상 원문이 HWP였고, 등록은 담당자가 문서를 열어 텍스트를 옮기고 개인정보를 지우는 수작업이었다. 파싱에 쓸 수 있는 코드는 Python인데 **외부 통신이 차단된 폐쇄망**이라 라이브러리를 그대로 끌어올 수 없었다.
+**문제** — 개방 대상 원문이 HWP였고, 등록은 담당자가 문서를 열어 텍스트를 옮기고 개인정보를 지우는 수작업이었다. 파싱에 쓸 수 있는 코드는 Python인데, **폐쇄망**이라 라이브러리를 인터넷으로 설치할 수 없었고 업무용 PC에 이미 설치된 Python은 버전을 바꿀 수 없었다.
 
-**해결** — 서버 안에 Python 가상환경을 만들어 필요한 라이브러리를 직접 옮겨 넣고, Java가 `ProcessBuilder`로 스크립트를 호출하는 **서브프로세스 연동**을 택했다. 네트워크 구성을 건드리지 않으면서 텍스트 추출 → 마스킹 → DB 저장을 한 흐름으로 묶기 위해서다.
+**해결** — 업무용 PC에 필요한 버전의 Python 가상환경을 따로 만들고, 서버 담당자와 협의해 라이브러리를 USB로 설치했다. 구현한 Java 서비스에는 담당 주무관이 쓰는 업무용 기능을 추가해, `ProcessBuilder`로 업무용 PC의 Python 스크립트를 실행하는 **서브프로세스 연동**을 택했다. 네트워크 구성을 건드리지 않으면서 텍스트 추출과 마스킹을 거쳐, 주무관이 공개 여부를 확인한 자료만 공개용 DB에 저장하는 흐름으로 묶기 위해서다.
 
-자료 등록은 담당자가 문서를 열어 옮겨 적던 수작업에서 **파일을 올리면 끝나는 절차**가 됐다. 그 위에 공공데이터포털 연계 **오픈API 5종**, 발주처가 JSON 응답을 직접 확인하는 미리보기 페이지, 호출 로그 통계 화면을 올려 시범 사업을 완료했다. ([공공데이터포털 공개](https://www.data.go.kr/data/15125451/openapi.do))
+공개용은 외부 요청이 L4 스위치(서버 담당자 설정)를 거쳐 같은 프로그램인 서비스 1과 서비스 2로 나뉘고, 두 서비스가 공개용 DB 하나를 조회하는 구조였다.
+
+자료 등록은 담당자가 문서를 열어 옮겨 적던 수작업에서 **파일을 올려 처리하는 절차**가 됐다. 그 위에 공공데이터포털 연계 **오픈API 5종**, 발주처가 JSON 응답을 직접 확인하는 미리보기 페이지, 호출 로그 통계 화면을 올려 시범 사업을 완료했다. ([공공데이터포털 공개](https://www.data.go.kr/data/15125451/openapi.do))
 
 > **파싱 서버를 따로 두지 않았다**
 > 폐쇄망에서 방화벽 규칙을 추가하는 절차 자체가 비용이다. 서버 하나를 더 띄우는 비용도 시범 사업 규모에 맞지 않았다.
@@ -436,12 +438,12 @@ AI 코치를 도구 호출 에이전트로 전환하자 **프롬프트나 모델
 
 ## Auth Gateway Platform — Gateway 기반 인증·인가 검증
 
-2026.01 ~ 2026.03 · Kotlin, Spring Boot, Spring Security, OAuth2/JWT, Spring Cloud Gateway
+2026.01–2026.03 구현, 2026.10 보안 보완 · Kotlin, Spring Boot, Spring Security, OAuth2/JWT, Spring Cloud Gateway
 
-Auth가 JWT를 중앙 발급하고 Gateway·Resource Server가 JWKS로 각자 검증하는 구조를 다중 모듈로 구성한 아키텍처 실험이다. 공개 경로 접근·무토큰 401·양측 권한 검증·내부 경로 404 **4개 시나리오를 실제 요청으로 검증**하고, 설계마다 대안 A/B/C 비교 근거를 코드와 함께 버전 관리했다. [github.com/hello-pebble/auth-gateway-platform](https://github.com/hello-pebble/auth-gateway-platform)
+Auth가 JWT를 중앙 발급하고, Gateway가 아닌 각 Resource Server가 JWKS로 검증하는 구조를 다중 모듈로 구성한 아키텍처 실험이다. 공개 경로 접근·무토큰 401·양측 권한 검증·내부 경로 404 **4개 시나리오를 실제 요청으로 검증**하고, 설계마다 대안 A/B/C 비교 근거를 코드와 함께 버전 관리했다. [github.com/hello-pebble/auth-gateway-platform](https://github.com/hello-pebble/auth-gateway-platform)
 
-> **Gateway의 검증 결과를 그대로 믿게 하지 않았다**
-> Gateway 우회 경로 하나가 인가 전체를 무력화하는 단일 실패점이 된다. Resource Server가 JWKS로 독립 검증하게 했다.
+> **토큰 검증을 Gateway에 모으지 않았다**
+> Gateway에서만 검증하면 우회 경로 하나가 인가 전체를 무력화하는 단일 실패점이 된다. Resource Server가 JWKS로 직접 검증하게 했다.
 {: .tradeoff}
 
 <div class="career-web-only" markdown="1">
